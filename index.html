@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOX Cinemas Booking Prototype</title>
+<meta name="claude:search" content="A clickable mobile app prototype for a cinema ticket booking system, shown inside a phone frame on a dark page. Visitors browse movies, pick a date, showtime and seats on a seat map, add a snack combo, add a card with live validation, pay, and manage or cancel bookings; an admin dashboard view is included. It resembles a Figma click-through or app mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a product prototype handed to an instructor: calm, exact, dark like the cinema itself.
+   IDEA: the page is the projection booth: one lit phone on a dark stage, a short reel of screens beside it.
+   PICTURE: the working phone prototype itself, large.
+   COLOUR and TYPE: VOX red #E50914 on near-black, light grey text; Inter throughout.
+   LAYOUT: notes and screen list left, device right; stacked on phones. */
+:root{color-scheme:dark}
+html,body{background:#0B0C10;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #7FB8FF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.page{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:clamp(24px,5vw,64px);align-items:start}
+.side h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;text-wrap:balance;font-weight:800;margin:6px 0 14px}
+.side h1 b{color:#FF3B45}
+.side .lead{color:#D2D5DD;font-size:17px;max-width:60ch}
+.kick{color:#FF5A63;font-weight:700;font-size:15px}
+.jumps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:24px 0}
+.jumps button{display:flex;gap:12px;align-items:center;min-height:56px;padding:10px 14px;border-radius:14px;background:#17181E;border:1px solid #2E3039;font-weight:600}
+.jumps button span{color:#9CA1AD;font-size:14px;font-weight:700;width:18px}
+.jumps button.on{border-color:#E50914;background:#2A1216}
+.tips{border-top:1px solid #2E3039;padding-top:18px;color:#D2D5DD;font-size:15px}
+.tips li{margin:6px 0 6px 18px}
+.small{color:#9CA1AD;font-size:14px;margin-top:16px}
+#reset{margin-top:14px;height:44px;padding:0 16px;border-radius:12px;border:1px solid #3A3D48;font-weight:600}
+#wrap{position:relative;width:100%;max-width:440px;margin:0 auto}
+#device{transform-origin:top center;position:absolute;left:50%;margin-left:-207px;top:0}
+.frame{box-shadow:0 0 0 2px #34363f,0 40px 120px -30px rgba(229,9,20,.35)}
+.content{position:absolute;top:46px;bottom:86px;left:0;right:0;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+.content::-webkit-scrollbar{display:none}
+.content.bar-pad{bottom:96px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#C9CDD6;min-width:64px;min-height:44px}
+.nav button.on{color:#FF4D57}
+.nav svg.i{width:26px;height:26px}
+.search input{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:16px;outline:none;min-width:0}
+.search input::placeholder{color:#C9CDD6}
+.card{text-align:left;width:100%;padding:0;color:#fff}
+.chip,.date,.time,.snack,.pay,.addcard,.mg{color:#fff}
+.pay{width:100%}.addcard{width:100%}
+.time.off{pointer-events:auto}
+.tabs button{flex:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#D2D5DD}
+.tabs button.on{background:#E50914;color:#fff}
+.btn[disabled],.btn.dis{background:#3A3D48;color:#C9CDD6;cursor:not-allowed}
+.btn{width:auto}
+.badge svg{width:14px;height:14px}
+.empty{color:#D2D5DD;text-align:center;padding:24px 8px;font-size:15px}
+.okc{width:72px;height:72px;border-radius:50%;background:#173826;color:#5BE39A;display:flex;align-items:center;justify-content:center;margin:24px auto 12px}
+.okc svg{width:36px;height:36px}
+.qrw{display:flex;justify-content:center}.qr{width:150px;height:150px}
+.meter{height:8px;border-radius:4px;background:#2A2C33;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:#E50914}
+.mg{text-align:left}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check input:not(:checked)+.cb{background:#22242D;border:2px solid #8A8F9C}.check input:not(:checked)+.cb svg{opacity:0}
+.inp input{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;font-size:16px;outline:none}
+.inp input::placeholder{color:#9CA1AD}
+.phone{overflow:clip}.two .field{flex:1;min-width:0}.inp{min-width:0}.sheet{max-height:100%;overflow-y:auto}
+.hint{color:#9CA1AD;font-size:13px;text-align:center;margin-top:10px}
+#toast{position:absolute;left:24px;right:24px;top:58px;z-index:9;background:#14301F;border:1px solid #3DDC84;border-radius:16px;padding:12px 14px;font-size:15px;color:#E9FFF1;text-align:center}
+.dialog{z-index:5}.sheet{z-index:5}.dim{z-index:4}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}#wrap{order:-1}.jumps{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+.fig{display:flex;gap:36px;padding:28px;background:#1E2028;width:max-content}
+.frame{width:414px;height:868px;border-radius:58px;background:#050507;padding:12px;box-shadow:0 0 0 2px #34363f}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;background:#0E0F13}
+.status{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-weight:600;font-size:16px}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:32px;background:#000;border-radius:0 0 18px 18px}
+.sicons{display:flex;gap:6px;align-items:center}
+.content{padding:0 20px}
+.hdr{display:flex;align-items:center;justify-content:space-between;height:64px}
+.iconbtn{width:44px;height:44px;border-radius:14px;background:#1F2129;border:1px solid #3A3D48;display:flex;align-items:center;justify-content:center;color:#fff}
+.logo{font-size:26px;letter-spacing:.5px}.logo b{color:#FF3B45;font-weight:800}
+.avatar{width:44px;height:44px;border-radius:50%;background:#E50914;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.title{font-size:24px;font-weight:800;color:#fff}
+.sub{font-size:15px;color:#D2D5DD;margin-top:2px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search{height:52px;border-radius:16px;background:#1F2129;border:1px solid #4A4E5B;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:16px;color:#C9CDD6;margin-top:4px}
+.chips{display:flex;gap:8px;margin-top:14px;overflow:hidden}
+.chip{height:44px;padding:0 18px;border-radius:22px;border:1px solid #555a68;background:#22242D;display:flex;align-items:center;font-size:16px;font-weight:600;color:#EEF0F4;white-space:nowrap}
+.chip.on{background:#E50914;border-color:#E50914;color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px}
+.sec h3{font-size:19px;font-weight:700}
+.link{color:#FF5A63;font-size:16px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1B1D24;border:1px solid #33363F;border-radius:18px;overflow:hidden}
+.poster{height:126px;position:relative}
+.rate{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.75);border-radius:9px;padding:4px 8px;font-size:14px;font-weight:700;color:#FFD54A}
+.mc{padding:10px 12px 12px}.mc h4{font-size:17px;font-weight:700;white-space:nowrap}
+.mc p{font-size:15px;color:#D2D5DD;margin-top:3px;white-space:nowrap}
+.mc .age{display:inline-block;border:1px solid #8A8F9C;border-radius:5px;padding:0 5px;font-size:13px;font-weight:700;color:#fff;margin-right:4px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:86px;background:#17181E;border-top:1px solid #2E3039;display:flex;justify-content:space-around;padding-top:10px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#C9CDD6;min-width:64px}
+.nav div.on{color:#FF4D57}
+.nav svg.i{width:26px;height:26px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:96px;background:#17181E;border-top:1px solid #2E3039;display:flex;align-items:center;justify-content:space-between;padding:0 20px 14px}
+.bar small{display:block;font-size:14px;color:#D2D5DD}.bar strong{font-size:24px;font-weight:800}
+.btn{height:52px;border-radius:16px;background:#E50914;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:#22242D;border:1px solid #555a68}
+.lbl{font-size:17px;font-weight:700;margin:14px 0 8px}
+.dates{display:flex;gap:8px}
+.date{width:60px;height:64px;border-radius:16px;background:#1F2129;border:1px solid #3A3D48;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.date b{font-size:20px}.date span{font-size:13px;color:#D2D5DD;font-weight:600}
+.date.on{background:#E50914;border-color:#E50914}.date.on span{color:#fff}
+.times{display:flex;gap:8px}
+.time{height:44px;flex:1;border-radius:13px;background:#1F2129;border:1px solid #3A3D48;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.time.on{background:#E50914;border-color:#E50914}
+.time.off{color:#7D818C;text-decoration:line-through;background:#15161B}
+.prices{display:flex;gap:8px;margin-top:14px}
+.price{flex:1;height:52px;border-radius:13px;border:1px solid #3A3D48;background:#1B1D24;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;color:#E4E6EB}
+.price b{color:#fff;font-size:16px;margin-left:auto;white-space:nowrap}
+.screen{margin:14px auto 6px;width:270px;height:6px;border-radius:50%;background:#FF2A35;box-shadow:0 0 22px 6px rgba(229,9,20,.45)}
+.screentxt{text-align:center;font-size:13px;letter-spacing:6px;color:#D2D5DD;margin-bottom:10px}
+.seatrow{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.rl{width:16px;font-size:13px;color:#C9CDD6;font-weight:700;text-align:center}
+.aisle{width:18px}
+.seat{width:44px;height:44px;border-radius:10px;border:2px solid #8A8F9C;background:#22242D;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;position:relative}
+.seat.sel{background:#E50914;border-color:#FF6B72}
+.seat.na{background:#2A2C33;border-color:#2A2C33;color:#8A8F9C}
+.seat.vip{border-color:#F5C518;color:#FFE27A}
+.seat.vip.sel{background:#F5C518;color:#111}
+.seat svg{width:18px;height:18px}
+.crown{position:absolute;top:-1px;right:2px;width:12px!important;height:12px!important}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:6px}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px;color:#E4E6EB}
+.lg .seat{width:26px;height:26px;border-radius:7px}
+.lg .seat svg{width:13px;height:13px}
+.box{background:#1B1D24;border:1px solid #33363F;border-radius:18px;padding:12px 16px}
+.row{display:flex;justify-content:space-between;font-size:15px;color:#D2D5DD;padding:6px 0}
+.row b{color:#fff}
+.row.tot{border-top:1px solid #33363F;margin-top:4px;padding-top:10px;font-size:18px;color:#fff;font-weight:800}
+.row.tot b{color:#FF4D57;font-size:20px}
+.snacks{display:flex;gap:8px}
+.snack{flex:1;border-radius:16px;border:1px solid #3A3D48;background:#1B1D24;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.snack.on{border:2px solid #E50914;background:#2A1216}
+.snack .em{width:40px;height:40px;border-radius:12px;background:#2C2E37;display:flex;align-items:center;justify-content:center}
+.snack h5{font-size:14px;font-weight:700}.snack p{font-size:14px;color:#D2D5DD}
+.step{display:flex;align-items:center;gap:10px;margin-top:2px}
+.step span{width:32px;height:32px;border-radius:10px;background:#3A3D48;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.pay{height:54px;border-radius:16px;border:1px solid #3A3D48;background:#1B1D24;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:16px;font-weight:600;margin-bottom:8px}
+.pay.on{border:2px solid #E50914;background:#2A1216}
+.brand{width:44px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.radio{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid #8A8F9C}
+.radio.on{border-color:#FF4D57;box-shadow:inset 0 0 0 5px #0000,inset 0 0 0 4px #2A1216;background:#FF4D57}
+.addcard{height:52px;border-radius:16px;border:2px dashed #6A6F7D;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;color:#fff}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#191A21;border-radius:28px 28px 0 0;border-top:1px solid #3A3D48;padding:12px 20px 28px}
+.grab{width:44px;height:5px;border-radius:3px;background:#555a68;margin:0 auto 14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:15px;font-weight:600;color:#E4E6EB;margin-bottom:6px}
+.inp{height:52px;border-radius:14px;border:1.5px solid #555a68;background:#22242D;display:flex;align-items:center;padding:0 14px;font-size:16px;gap:10px}
+.inp.err{border:2px solid #FF6B6B;background:#2A1719}
+.inp.ok{border-color:#3DDC84}
+.inp .end{margin-left:auto}
+.msg{display:flex;align-items:center;gap:6px;font-size:14px;color:#FF8A8A;margin-top:6px;font-weight:600}
+.msg svg{width:16px;height:16px}
+.two{display:flex;gap:10px}.two .field{flex:1}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;color:#E4E6EB;margin:4px 0 14px}
+.cb{width:24px;height:24px;border-radius:7px;background:#E50914;display:flex;align-items:center;justify-content:center}
+.btn.dis{background:#3A3D48;color:#C9CDD6}
+.tabs{height:50px;border-radius:16px;background:#1B1D24;border:1px solid #33363F;display:flex;padding:4px;margin-top:4px}
+.tabs div{flex:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#D2D5DD}
+.tabs .on{background:#E50914;color:#fff}
+.bk{background:#1B1D24;border:1px solid #33363F;border-radius:20px;padding:14px;margin-top:12px}
+.bk .top{display:flex;gap:12px}
+.bk .pst{width:58px;height:84px;border-radius:10px;flex:none}
+.bk h4{font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:13px;font-weight:700;color:#5BE39A;background:#173826;border-radius:8px;padding:3px 8px;display:flex;gap:4px;align-items:center}
+.bk .ln{display:flex;align-items:center;gap:7px;font-size:15px;color:#D2D5DD;margin-top:5px}
+.bk .ln svg{width:16px;height:16px;flex:none;color:#FF6B72}
+.dash{border-top:2px dashed #3A3D48;margin:12px 0 10px}
+.bid{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#D2D5DD}
+.bid b{font-size:16px;color:#fff;letter-spacing:.5px}
+.acts{display:flex;gap:10px;margin-top:12px}.acts .btn{flex:1;height:46px;font-size:16px;border-radius:14px}
+.dialog{position:absolute;left:24px;right:24px;top:240px;background:#1E2028;border:1px solid #3A3D48;border-radius:24px;padding:22px 20px 20px;text-align:center}
+.warn{width:56px;height:56px;border-radius:50%;background:#3A1A1D;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#FF6B72}
+.dialog h3{font-size:21px;font-weight:800}
+.dialog p{font-size:15px;color:#D2D5DD;line-height:1.45;margin-top:8px}
+.dialog .info{background:#15161B;border-radius:14px;padding:10px 12px;text-align:left;margin-top:14px;font-size:15px;color:#E4E6EB;line-height:1.5}
+.dialog .acts{flex-direction:column;gap:8px;margin-top:16px}.dialog .acts .btn{height:50px;flex:none}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:#1B1D24;border:1px solid #33363F;border-radius:16px;padding:8px 12px;display:flex;gap:10px;align-items:center;height:66px}
+.kpi .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.kpi b{font-size:19px;font-weight:800;display:block}
+.kpi span{font-size:13px;color:#D2D5DD;font-weight:600}
+.up{color:#5BE39A}.dn{color:#FF8A8A}
+.chart{display:flex;align-items:flex-end;gap:9px;height:44px;margin-top:8px}
+.chart div{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(#FF2A35,#9E0710)}
+.days{display:flex;gap:9px;margin-top:4px}.days span{flex:1;text-align:center;font-size:13px;color:#C9CDD6;font-weight:600}
+.mg{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:#1B1D24;border:1px solid #33363F;border-radius:16px;margin-bottom:6px}
+.mg .ic{width:40px;height:40px;border-radius:12px;background:#2A1216;color:#FF6B72;display:flex;align-items:center;justify-content:center;flex:none}
+.mg h5{font-size:16px;font-weight:700}.mg p{font-size:14px;color:#D2D5DD;margin-top:1px}
+.mg .chev{margin-left:auto;color:#C9CDD6;display:flex;align-items:center;gap:8px}
+.pill{background:#E50914;color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:2px 8px}
+.toast{position:absolute;left:20px;right:20px;top:52px;background:#14301F;border:1px solid #3DDC84;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:15px;color:#E9FFF1}
+.phone{overflow:clip}.two .field{flex:1;min-width:0}.inp{min-width:0}.inp input{width:0}.sheet{overflow-x:clip}#f-btn{width:100%}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 004 0"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></symbol>
+<symbol id="ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 018-3 4.5 4.5 0 018 3c-2 4.5-7 9-7 9z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></symbol>
+<symbol id="seat" viewBox="0 0 24 24"><path d="M6 11V6a2 2 0 012-2h8a2 2 0 012 2v5"/><path d="M4 11h16v5H4zM6 16v4M18 16v4"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="popcorn" viewBox="0 0 24 24"><path d="M5 9h14l-2 12H7z"/><path d="M6 9a2.5 2.5 0 014-2 2.5 2.5 0 014 0 2.5 2.5 0 014 2M10 9l1 12M14 9l-1 12"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+</defs></svg>
+<main class="page">
+<section class="side">
+<div class="kick">CIT-461 Lab 7 · User Interface Design</div>
+<h1><b>VOX</b> Cinemas mobile ticket booking: clickable prototype</h1>
+<p class="lead">Tap through the full customer journey on the phone, from finding a movie to cancelling a booking, then switch to the admin dashboard. Jump straight to any screen from the list below.</p>
+<div class="jumps">
+<button data-jump="home"><span>1</span>Movie search</button>
+<button data-jump="seats"><span>2</span>Showtime &amp; seat selection</button>
+<button data-jump="checkout"><span>3</span>Payment &amp; checkout</button>
+<button data-jump="bookings"><span>4</span>Booking management</button>
+<button data-jump="admin"><span>5</span>Admin dashboard</button>
+</div>
+<ul class="tips">
+<li>Seats toggle on tap; unavailable seats show a cross, VIP recliners a crown.</li>
+<li>Pick a snack combo at checkout; the total updates instantly.</li>
+<li>“Add New Card” validates each field as you type.</li>
+<li>Cancelling a booking asks for confirmation first.</li>
+</ul>
+<p class="small">Movies, prices, booking IDs and admin figures are sample data. No payment or card details are sent anywhere.</p>
+<button id="reset">Restart prototype</button>
+</section>
+<div id="wrap"><div id="device"><div class="frame"><div class="phone"><div class="notch"></div><div class="status"><span>9:41</span><span class="sicons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" fill="#fff"/><rect x="5" y="5" width="3" height="7" fill="#fff"/><rect x="10" y="2" width="3" height="10" fill="#fff"/><rect x="15" y="0" width="3" height="12" fill="#fff"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff"/></svg></span></div><div id="screen"></div><div id="toast" role="status" hidden></div></div></div></div></div>
+</main>
+<script>{
+const I=(n,st='')=>`<svg class="i" style="${st}"><use href="#${n}"/></svg>`;
+const AED=n=>'AED '+n;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grad=['linear-gradient(160deg,#7a1018,#2a1418)','linear-gradient(160deg,#123a5a,#141b2a)','linear-gradient(160deg,#6a3a12,#241a14)','linear-gradient(160deg,#1e5a22,#14221a)','linear-gradient(160deg,#4a1a6a,#1c1426)','linear-gradient(160deg,#5a4a12,#221e14)'];
+const MOVIES=[
+ {t:'Desert Horizon',r:'8.6',age:'PG-13',g:'Action',d:'2h 18m',cat:'now'},
+ {t:'Neon Skyline',r:'7.9',age:'PG-15',g:'Sci-Fi',d:'2h 05m',cat:'now'},
+ {t:'The Last Dune',r:'8.1',age:'PG',g:'Drama',d:'1h 54m',cat:'now'},
+ {t:'Midnight Oasis',r:'7.4',age:'15+',g:'Thriller',d:'2h 11m',cat:'now'},
+ {t:'Falcon Rising',r:'—',age:'PG',g:'Family',d:'1h 42m',cat:'soon'},
+ {t:'Golden Sands',r:'—',age:'PG-13',g:'Adventure',d:'2h 02m',cat:'soon'}];
+const DATES=[['01','MON'],['02','TUE'],['03','WED'],['04','THU'],['05','FRI']];
+const TIMES=['11:30','14:15','17:00','19:45','22:30'];
+const SNACKS=[{n:'No snack',p:0,ic:'ban'},{n:'Popcorn Combo',p:28,ic:'popcorn'},{n:'Nachos Combo',p:32,ic:'popcorn'}];
+const PRICE={std:45,vip:55},FEE=5;
+const S={view:'home',cat:'now',q:'',m:0,date:1,time:2,seats:new Set(),snack:0,pay:'visa',cards:[{id:'visa',label:'Visa •••• 4417',brand:'VISA',bg:'#1A1F71',fg:'#fff'},{id:'apple',label:'Apple Pay',brand:' Pay',bg:'#fff',fg:'#000'}],
+ tab:'Upcoming',dialog:null,ticket:null,toast:'',last:null,admin:null,
+ bookings:[
+  {id:'VOX-8842190',m:0,when:'Tue 02 Dec · 17:00',cin:'Mall of the Emirates · Screen 6',seats:'B2, B3, D2 (VIP)',paid:182,st:'Upcoming'},
+  {id:'VOX-8846733',m:1,when:'Sat 06 Dec · 20:15',cin:'City Centre Deira · IMAX',seats:'F5, F6',paid:95,st:'Upcoming'},
+  {id:'VOX-8790012',m:2,when:'Fri 21 Nov · 19:45',cin:'Yas Mall · Screen 3',seats:'C4',paid:50,st:'Past'}]};
+function taken(){const k=S.date*7+S.time*3+S.m;const out=new Set();const rows='ABCD';for(let i=0;i<24;i++){if(((i*7+k*5)%9)===0||((i+k)%11)===0)out.add(rows[i%4]+(1+Math.floor(i/4)))}if(S.time===0)for(const r of rows)for(let n=1;n<=6;n++)out.add(r+n);return out}
+const seatPrice=id=>id[0]==='D'?PRICE.vip:PRICE.std;
+const seatSum=()=>[...S.seats].reduce((a,s)=>a+seatPrice(s),0);
+const total=()=>seatSum()+SNACKS[S.snack].p+(S.seats.size?FEE:0);
+const seatList=()=>[...S.seats].sort().map(s=>s[0]==='D'?s+' (VIP)':s).join(', ');
+
+const custNav=on=>`<div class="nav">${[['home','Home','home'],['search','Search','search'],['ticket','My Tickets','bookings'],['user','Profile','profile']].map(([i,l,v])=>`<button data-go="${v}" class="${l===on?'on':''}">${I(i)}${l}</button>`).join('')}</div>`;
+const adminNav=on=>`<div class="nav">${[['chart','Overview',null],['film','Movies','movies'],['clock','Showtimes','shows'],['chat','Queries','queries']].map(([i,l,v])=>`<button data-admin="${v||''}" class="${l===on?'on':''}">${I(i)}${l}</button>`).join('')}</div>`;
+const back=v=>`<button class="iconbtn" data-go="${v}" aria-label="Back">${I('back')}</button>`;
+
+const V={};
+V.home=()=>{const list=MOVIES.map((m,k)=>({...m,k})).filter(m=>m.cat===S.cat&&(!S.q||(m.t+' '+m.g).toLowerCase().includes(S.q.toLowerCase())));
+ return `<div class="scr"><div class="content">
+<div class="hdr"><div class="logo"><b>VOX</b>CINEMAS</div><div style="display:flex;gap:10px"><button class="iconbtn" data-toast="No new notifications">${I('bell')}</button><button class="avatar" data-go="profile">F</button></div></div>
+<label class="search">${I('search')}<input id="q" placeholder="Search movies, genres" value="${esc(S.q)}" aria-label="Search movies"></label>
+<div class="chips"><button class="chip ${S.cat==='now'?'on':''}" data-cat="now">Now Showing</button><button class="chip ${S.cat==='soon'?'on':''}" data-cat="soon">Coming Soon</button><button class="chip" data-toast="IMAX filter: sample only">IMAX</button></div>
+<div class="sec"><h3>${S.cat==='now'?'Popular near you':'Coming soon'}</h3><span class="link">${list.length} titles</span></div>
+${list.length?`<div class="grid">${list.map(m=>`<button class="card" data-movie="${m.k}"><div class="poster" style="background:${grad[m.k]}">${m.r!=='—'?`<span class="rate">★ ${m.r}</span>`:'<span class="rate" style="color:#fff">Soon</span>'}</div><div class="mc"><h4>${m.t}</h4><p>${m.g} · ${m.d}</p><p><span class="age">${m.age}</span>English</p></div></button>`).join('')}</div>`:`<p class="empty">No movies match “${esc(S.q)}”.</p>`}
+</div>${custNav(S.focusSearch?'Search':'Home')}</div>`};
+V.seats=()=>{const m=MOVIES[S.m],tk=taken();
+ const seat=(r,n)=>{const id=r+n,vip=r==='D',na=tk.has(id),sel=S.seats.has(id);let cls='seat'+(vip&&!na?' vip':'')+(sel?' sel':'')+(na?' na':'');
+  const inner=na?I('x'):sel?I('check'):id;const crown=vip&&!na?`<svg class="crown"><use href="#crown"/></svg>`:'';
+  return `<button class="${cls}" ${na?'disabled':''} data-seat="${id}" aria-label="Seat ${id}${vip?' VIP recliner':''}${na?' unavailable':sel?' selected':' available'}">${inner}${crown}</button>`};
+ const rows=['A','B','C','D'].map(r=>`<div class="seatrow"><span class="rl">${r}</span>${[1,2,3].map(n=>seat(r,n)).join('')}<span class="aisle"></span>${[4,5,6].map(n=>seat(r,n)).join('')}<span class="rl">${r}</span></div>`).join('');
+ return `<div class="scr"><div class="content bar-pad">
+<div class="hdr"><div style="display:flex;align-items:center;gap:12px">${back('home')}<div><div style="font-size:20px;font-weight:800">${m.t}</div><div class="sub" style="font-size:14px">Mall of the Emirates · ${m.age} · ${m.d}</div></div></div><button class="iconbtn" data-toast="Added to favourites">${I('heart')}</button></div>
+<div class="lbl" style="margin-top:8px">Select date</div>
+<div class="dates">${DATES.map((d,k)=>`<button class="date ${k===S.date?'on':''}" data-date="${k}"><b>${d[0]}</b><span>${d[1]}</span></button>`).join('')}</div>
+<div class="lbl">Showtime</div>
+<div class="times">${TIMES.map((t,k)=>`<button class="time ${k===S.time?'on':''} ${k===0?'off':''}" data-time="${k}" aria-label="${t}${k===0?' sold out':''}">${t}</button>`).join('')}</div>
+<div class="prices"><div class="price">${I('seat')}Standard<b>${AED(PRICE.std)}</b></div><div class="price" style="border-color:#8a7420">${I('crown','color:#F5C518')}VIP<b>${AED(PRICE.vip)}</b></div></div>
+<div class="screen"></div><div class="screentxt">SCREEN</div>${rows}
+<div class="legend"><div class="lg"><div class="seat">&nbsp;</div>Available</div><div class="lg"><div class="seat sel">${I('check')}</div>Selected</div><div class="lg"><div class="seat na">${I('x')}</div>Unavailable</div><div class="lg"><div class="seat vip">${I('crown','color:#F5C518;width:13px;height:13px')}</div>VIP recliner (row D)</div></div>
+${S.time===0?'<p class="empty" style="margin-top:10px">The 11:30 show is sold out. Pick another time.</p>':''}
+</div><div class="bar"><div><small>${S.seats.size?`${S.seats.size} seat${S.seats.size>1?'s':''} · ${seatList()}`:'No seats selected'}</small><strong>${AED(seatSum())}</strong></div><button class="btn" style="width:170px" ${S.seats.size?'':'disabled'} data-go="checkout">Proceed ${I('chev')}</button></div></div>`};
+V.checkout=()=>{const std=[...S.seats].filter(s=>s[0]!=='D'),vip=[...S.seats].filter(s=>s[0]==='D');
+ return `<div class="scr"><div class="content bar-pad">
+<div class="hdr"><div style="display:flex;align-items:center;gap:12px">${back('seats')}<div class="title" style="font-size:22px">Checkout</div></div><span class="sub" style="font-size:14px">Step 3 of 3</span></div>
+<div class="lbl" style="margin-top:2px">Add a snack combo</div>
+<div class="snacks">${SNACKS.map((s,k)=>`<button class="snack ${k===S.snack?'on':''}" data-snack="${k}"><div class="em" ${k===S.snack&&k?'style="background:#E50914"':''}>${I(s.ic)}</div><h5>${s.n}</h5><p>${AED(s.p)}</p></button>`).join('')}</div>
+<div class="lbl">Order summary</div><div class="box">
+${std.length?`<div class="row"><span>Standard x${std.length} (${std.sort().join(', ')})</span><b>${AED(std.length*PRICE.std)}</b></div>`:''}
+${vip.length?`<div class="row"><span>VIP Recliner x${vip.length} (${vip.sort().join(', ')})</span><b>${AED(vip.length*PRICE.vip)}</b></div>`:''}
+${S.snack?`<div class="row"><span>${SNACKS[S.snack].n} x1</span><b>${AED(SNACKS[S.snack].p)}</b></div>`:''}
+<div class="row"><span>Booking fee</span><b>${AED(FEE)}</b></div><div class="row tot"><span>Total</span><b>${AED(total())}</b></div></div>
+<div class="lbl">Payment method</div>
+${S.cards.map(c=>`<button class="pay ${S.pay===c.id?'on':''}" data-pay="${c.id}"><div class="brand" style="background:${c.bg};color:${c.fg}">${c.brand}</div>${esc(c.label)}<div class="radio ${S.pay===c.id?'on':''}"></div></button>`).join('')}
+<button class="addcard" data-sheet="1">${I('plus')}Add New Card</button>
+</div><div class="bar"><div><small>Amount payable</small><strong>${AED(total())}</strong></div><button class="btn" style="width:180px" data-paynow="1">${I('lock')}Pay now</button></div></div>`};
+V.done=()=>{const b=S.last,m=MOVIES[b.m];return `<div class="scr"><div class="content" style="text-align:center">
+<div class="okc">${I('check')}</div><div class="title">Booking confirmed</div><p class="sub" style="margin-top:6px">Your e-ticket has been added to My Tickets.</p>
+<div class="bk" style="text-align:left"><div class="top"><div class="pst" style="background:${grad[b.m]}"></div><div><h4>${m.t}</h4><div class="ln">${I('cal')}${b.when}</div><div class="ln">${I('pin')}${b.cin}</div><div class="ln">${I('seat')}${b.seats}</div></div></div>
+<div class="dash"></div><div class="qrw">${qr(b.id)}</div><div class="bid" style="margin-top:8px"><span>Booking ID</span><b>${b.id}</b></div><div class="bid"><span>Paid</span><b>${AED(b.paid)}</b></div></div>
+<button class="btn" style="margin-top:14px;width:100%" data-go="bookings">${I('ticket')}Go to My Tickets</button></div></div>`};
+V.bookings=()=>{const list=S.bookings.filter(b=>b.st===S.tab);
+ return `<div class="scr"><div class="content">
+<div class="hdr"><div class="title">My Bookings</div><button class="iconbtn" data-go="home">${I('search')}</button></div>
+<div class="tabs">${['Upcoming','Past','Cancelled'].map(t=>`<button class="${S.tab===t?'on':''}" data-tab="${t}">${t}</button>`).join('')}</div>
+${list.length?list.map(b=>{const m=MOVIES[b.m];const badge={Upcoming:['#5BE39A','#173826','check'],Past:['#D2D5DD','#2A2C33','clock'],Cancelled:['#FF8A8A','#3A1A1D','x']}[b.st];
+ return `<div class="bk"><div class="top"><div class="pst" style="background:${grad[b.m]}"></div><div style="flex:1"><h4>${m.t}<span class="badge" style="color:${badge[0]};background:${badge[1]}">${I(badge[2])}${b.st}</span></h4>
+<div class="ln">${I('cal')}${b.when}</div><div class="ln">${I('pin')}${b.cin}</div><div class="ln">${I('seat')}${b.seats}</div></div></div>
+<div class="dash"></div><div class="bid"><span>Booking ID</span><b>${b.id}</b></div>
+${b.st==='Upcoming'?`<div class="acts"><button class="btn ghost" data-cancel="${b.id}">${I('x')}Cancel</button><button class="btn" data-ticket="${b.id}">${I('ticket')}View ticket</button></div>`:b.st==='Past'?`<div class="acts"><button class="btn ghost" data-ticket="${b.id}">${I('ticket')}View ticket</button></div>`:`<p class="sub" style="margin-top:10px">Refund of ${AED(b.paid-FEE)} to your card in 5–7 working days.</p>`}</div>`}).join(''):`<p class="empty">No ${S.tab.toLowerCase()} bookings.</p>`}
+</div>${custNav('My Tickets')}
+${S.dialog?(()=>{const b=S.bookings.find(x=>x.id===S.dialog);return `<div class="dim"></div><div class="dialog" role="dialog" aria-modal="true"><div class="warn">${I('warn')}</div><h3>Cancel this booking?</h3>
+<div class="info"><b>${MOVIES[b.m].t}</b><br>${b.when}<br>Seats ${b.seats}</div>
+<p>${AED(b.paid-FEE)} will be refunded to Visa •••• 4417 within 5–7 working days. The ${AED(FEE)} booking fee is non-refundable. This action cannot be undone.</p>
+<div class="acts"><button class="btn ghost" data-keep="1">Keep booking</button><button class="btn" data-confirm="${b.id}">Yes, cancel booking</button></div></div>`})():''}
+${S.ticket?(()=>{const b=S.bookings.find(x=>x.id===S.ticket);return `<div class="dim" data-close="1"></div><div class="dialog"><h3>${MOVIES[b.m].t}</h3><p>${b.when}<br>${b.cin}<br>Seats ${b.seats}</p><div class="qrw" style="margin-top:12px">${qr(b.id)}</div><p>Show this code at the entrance · ${b.id}</p><div class="acts"><button class="btn" data-close="1">Done</button></div></div>`})():''}
+</div>`};
+V.profile=()=>`<div class="scr"><div class="content"><div class="hdr"><div class="title">Profile</div></div>
+<div class="box" style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:56px;height:56px;font-size:22px">F</div><div><b style="font-size:18px">Fatima Al Mansoori</b><p class="sub">VOX Rewards · 1,240 points</p></div></div>
+${[['card','Payment methods'],['bell','Notifications'],['heart','Favourite cinemas'],['chat','Help & support']].map(([i,l])=>`<button class="mg" style="width:100%" data-toast="${l}: sample only"><div class="ic">${I(i)}</div><div><h5>${l}</h5></div><div class="chev">${I('chev')}</div></button>`).join('')}
+</div>${custNav('Profile')}</div>`;
+const ADM={movies:{t:'Movie listings',rows:MOVIES.map(m=>[m.t,`${m.g} · ${m.age} · ${m.cat==='now'?'Now showing':'Coming soon'}`,'Edit'])},
+ shows:{t:'Showtime schedules',rows:TIMES.map((t,k)=>[`Desert Horizon · ${t}`,`Screen ${6-k%2} · Tue 02 Dec`,'Edit'])},
+ avail:{t:'Ticket availability',rows:[['Desert Horizon · 11:30','Sold out · 100%','100'],['Neon Skyline · 20:15','92% sold','92'],['Desert Horizon · 17:00','88% sold','88'],['The Last Dune · 14:15','41% sold','41']]},
+ queries:{t:'Customer queries',rows:[['Refund not received','Booking VOX-8779910 · 2 h ago','Reply'],['Change seats after booking?','Booking VOX-8842101 · 5 h ago','Reply'],['Wheelchair space at Screen 6','General · 1 day ago','Reply']]}};
+V.admin=()=>{if(S.admin){const a=ADM[S.admin];return `<div class="scr"><div class="content"><div class="hdr"><div style="display:flex;align-items:center;gap:12px"><button class="iconbtn" data-admin="">${I('back')}</button><div class="title" style="font-size:22px">${a.t}</div></div><button class="iconbtn" data-toast="Add new: sample only">${I('plus')}</button></div>
+${a.rows.map(r=>`<div class="mg" style="height:auto;padding:12px 14px"><div style="flex:1"><h5>${r[0]}</h5><p>${r[1]}</p>${S.admin==='avail'?`<div class="meter"><i style="width:${r[2]}%"></i></div>`:''}</div>${S.admin==='avail'?'':`<button class="btn ghost" style="height:44px;padding:0 14px;font-size:15px" data-toast="${r[2]}: sample only">${r[2]}</button>`}</div>`).join('')}
+</div>${adminNav({movies:'Movies',shows:'Showtimes',queries:'Queries',avail:''}[S.admin])}</div>`}
+ return `<div class="scr"><div class="content">
+<div class="hdr" style="height:56px"><div class="logo"><b>VOX</b> Admin</div><div style="display:flex;gap:10px"><button class="iconbtn" data-toast="3 new customer queries">${I('bell')}</button><div class="avatar" style="background:#3A3D48">AD</div></div></div>
+<div class="title" style="font-size:22px;margin-top:-4px">Dashboard</div><div class="sub" style="margin-bottom:8px">Mall of the Emirates · Today, 02 Dec 2026</div>
+<div class="kpis"><div class="kpi"><div class="ic" style="background:#3A1A1D;color:#FF6B72">${I('money')}</div><div><b>48.2k</b><span>AED revenue <i class="up">▲12%</i></span></div></div>
+<div class="kpi"><div class="ic" style="background:#173826;color:#5BE39A">${I('ticket')}</div><div><b>1,284</b><span>Tickets <i class="up">▲8%</i></span></div></div>
+<div class="kpi"><div class="ic" style="background:#3A3214;color:#F5C518">${I('seat')}</div><div><b>76%</b><span>Occupied <i class="dn">▼3%</i></span></div></div>
+<div class="kpi"><div class="ic" style="background:#1A2A3A;color:#7FB8FF">${I('chat')}</div><div><b>9</b><span>Open queries</span></div></div></div>
+<div class="box" style="margin-top:10px;padding:10px 14px"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700"><span>Sales this week</span><span style="color:#FF5A63">AED 312k</span></div>
+<div class="chart">${[55,40,70,50,82,100,62].map(h=>`<div style="height:${h}%"></div>`).join('')}</div><div class="days">${'MTWTFSS'.split('').map(d=>`<span>${d}</span>`).join('')}</div></div>
+<div class="lbl" style="margin-top:10px;margin-bottom:6px">Manage</div>
+${[['movies','film','Movie listings','24 active titles · 3 coming soon'],['shows','clock','Showtime schedules','142 shows this week'],['avail','seat','Ticket availability','3 shows almost full'],['queries','chat','Customer queries','9 open · reply within 24 h']].map(([k,i,h,p])=>`<button class="mg" style="width:100%" data-admin="${k}"><div class="ic">${I(i)}</div><div><h5>${h}</h5><p>${p}</p></div><div class="chev">${k==='queries'?'<span class="pill">3 new</span>':''}${I('chev')}</div></button>`).join('')}
+</div>${adminNav('Overview')}</div>`};
+
+function qr(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const n=21,c=6;let r='';
+ const fixed=(x,y)=>(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(fixed(x,y))continue;h=(h*1103515245+12345)>>>0;if(h&0x10000)r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}"/>`}
+ const eye=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}"/>`;
+ return `<svg viewBox="-6 -6 ${n*c+12} ${n*c+12}" class="qr"><rect x="-6" y="-6" width="${n*c+12}" height="${n*c+12}" fill="#fff" rx="6"/><g fill="#0E0F13">${r}${eye(0,0)}${eye(n-7,0)}${eye(0,n-7)}</g></svg>`}
+
+/* add-card sheet: built once, validated in place */
+const VAL={name:v=>/^[A-Za-z][A-Za-z .'-]{2,}$/.test(v.trim())?'':'Enter the name shown on the card',
+ num:v=>v.replace(/\s/g,'').length===16?'':'Card number must be 16 digits',
+ exp:v=>{const m=v.match(/^(\d{2})\/(\d{2})$/);if(!m)return 'Use the format MM/YY';const mo=+m[1],yr=2000+ +m[2];if(mo<1||mo>12)return 'Month must be 01–12';const now=new Date();return (yr<now.getFullYear()||(yr===now.getFullYear()&&mo<now.getMonth()+1))?'Card has expired':''},
+ cvv:v=>/^\d{3}$/.test(v)?'':'CVV must be 3 digits'};
+function sheet(){return `<div class="dim" data-sheet="0"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Add new card"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div class="title" style="font-size:21px">Add New Card</div><button class="iconbtn" data-sheet="0" aria-label="Close">${I('x')}</button></div>
+<form id="cf" novalidate>
+<div class="field" data-f="name"><label for="f-name">Cardholder name *</label><div class="inp"><input id="f-name" autocomplete="off" placeholder="Name on card"><span class="end"></span></div><div class="msg" hidden></div></div>
+<div class="field" data-f="num"><label for="f-num">Card number *</label><div class="inp">${I('card')}<input id="f-num" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19"><span class="end"></span></div><div class="msg" hidden></div></div>
+<div class="two"><div class="field" data-f="exp"><label for="f-exp">Expiry (MM/YY) *</label><div class="inp"><input id="f-exp" inputmode="numeric" placeholder="MM/YY" maxlength="5"><span class="end"></span></div><div class="msg" hidden></div></div>
+<div class="field" data-f="cvv"><label for="f-cvv">CVV *</label><div class="inp"><input id="f-cvv" inputmode="numeric" placeholder="123" maxlength="3" type="password"><span class="end"></span></div><div class="msg" hidden></div></div></div>
+<label class="check"><input type="checkbox" checked id="f-save"><span class="cb">${I('check')}</span>Save this card for future bookings</label>
+<button class="btn dis" id="f-btn" type="submit">Fill in all fields</button></form>
+<p class="hint">Sample only: no card data leaves this page.</p></div>`}
+function bindSheet(root){const f=root.querySelector('#cf');if(!f)return;const touched=new Set();
+ const check=()=>{let errs=0;for(const k in VAL){const box=f.querySelector(`[data-f="${k}"]`),inp=box.querySelector('input'),msg=box.querySelector('.msg'),end=box.querySelector('.end'),e=VAL[k](inp.value);if(e)errs++;
+  const show=touched.has(k);box.querySelector('.inp').className='inp'+(show?(e?' err':' ok'):'');msg.hidden=!(show&&e);msg.innerHTML=show&&e?I('alert')+esc(e):'';end.innerHTML=show?(e?I('alert','color:#FF6B6B'):I('check','color:#3DDC84')):''}
+  const b=f.querySelector('#f-btn');const allT=touched.size===4;b.className='btn'+(errs?' dis':'');b.textContent=errs?(allT?`Fix ${errs} error${errs>1?'s':''} to continue`:'Fill in all fields'):'Save & use card';return errs};
+ f.addEventListener('input',e=>{const t=e.target;if(t.id==='f-num'){t.value=t.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})(?=.)/g,'$1 ')}
+  if(t.id==='f-exp'){let v=t.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);t.value=v}
+  if(t.id==='f-cvv')t.value=t.value.replace(/\D/g,'');const k=t.closest('[data-f]')?.dataset.f;if(k)touched.add(k);check()});
+ f.addEventListener('focusout',e=>{const k=e.target.closest('[data-f]')?.dataset.f;if(k&&e.target.value){touched.add(k);check()}});
+ f.addEventListener('submit',e=>{e.preventDefault();['name','num','exp','cvv'].forEach(k=>touched.add(k));if(check())return;
+  const num=f.querySelector('#f-num').value.replace(/\s/g,''),mc=num[0]==='5';const id='c'+Date.now();
+  S.cards.push({id,label:`${mc?'Mastercard':'Visa'} •••• ${num.slice(-4)}`,brand:mc?'MC':'VISA',bg:mc?'#EB001B':'#1A1F71',fg:'#fff'});S.pay=id;S.sheetOpen=false;toast('Card added and selected');render()})}
+
+const phone=document.getElementById('screen');
+let toastT;function toast(t){S.toast=t;const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
+function render(){phone.innerHTML=V[S.view]()+(S.view==='checkout'&&S.sheetOpen?sheet():'');bindSheet(phone);
+ document.querySelectorAll('[data-jump]').forEach(b=>b.classList.toggle('on',b.dataset.jump===S.view||(b.dataset.jump==='admin'&&S.view==='admin')));
+ const q=phone.querySelector('#q');if(q){q.addEventListener('input',()=>{S.q=q.value;const p=q.selectionStart;render();const n=phone.querySelector('#q');n.focus();n.setSelectionRange(p,p)});if(S.focusSearch&&document.activeElement!==q&&S.wantFocus){q.focus();S.wantFocus=false}}}
+function go(v){S.view=v;S.dialog=null;S.ticket=null;S.sheetOpen=false;if(v==='search'){S.view='home';S.focusSearch=true;S.wantFocus=true}else S.focusSearch=false;if(v==='admin')S.admin=null;render();const c=phone.querySelector('.content');if(c)c.scrollTop=0}
+phone.addEventListener('click',e=>{const b=e.target.closest('button,[data-close],[data-sheet]');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.go){if(d.go==='checkout'&&!S.seats.size)return;go(d.go)}
+ else if(d.movie!=null){const m=MOVIES[+d.movie];if(m.cat==='soon'){toast(`${m.t}: tickets open soon`);return}S.m=+d.movie;S.seats.clear();S.time=2;go('seats')}
+ else if(d.cat){S.cat=d.cat;render()}
+ else if(d.date!=null){S.date=+d.date;S.seats.clear();render()}
+ else if(d.time!=null){S.time=+d.time;S.seats.clear();render()}
+ else if(d.seat){S.seats.has(d.seat)?S.seats.delete(d.seat):S.seats.size>=8?toast('You can book up to 8 seats'):S.seats.add(d.seat);const sc=phone.querySelector('.content').scrollTop;render();phone.querySelector('.content').scrollTop=sc}
+ else if(d.snack!=null){S.snack=+d.snack;const sc=phone.querySelector('.content').scrollTop;render();phone.querySelector('.content').scrollTop=sc}
+ else if(d.pay){S.pay=d.pay;const sc=phone.querySelector('.content').scrollTop;render();phone.querySelector('.content').scrollTop=sc}
+ else if(d.sheet!=null){S.sheetOpen=d.sheet==='1';render();if(S.sheetOpen)phone.querySelector('#f-name').focus()}
+ else if(d.paynow){const id='VOX-'+(8850000+Math.floor(Math.random()*9999));const m=MOVIES[S.m];
+  S.last={id,m:S.m,when:`${['Mon','Tue','Wed','Thu','Fri'][S.date]} ${DATES[S.date][0]} Dec · ${TIMES[S.time]}`,cin:'Mall of the Emirates · Screen 6',seats:seatList(),paid:total(),st:'Upcoming'};
+  S.bookings.unshift(S.last);S.tab='Upcoming';S.seats.clear();S.snack=0;go('done')}
+ else if(d.tab){S.tab=d.tab;render()}
+ else if(d.cancel){S.dialog=d.cancel;render();phone.querySelector('[data-keep]').focus()}
+ else if(d.keep){S.dialog=null;render()}
+ else if(d.confirm){S.bookings.find(x=>x.id===d.confirm).st='Cancelled';S.dialog=null;render();toast('Booking cancelled. Refund on its way.')}
+ else if(d.ticket){S.ticket=d.ticket;render()}
+ else if(d.close){S.ticket=null;render()}
+ else if(d.admin!=null){S.admin=d.admin||null;render()}
+ else if(d.toast)toast(d.toast)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.dialog||S.ticket||S.sheetOpen)){S.dialog=S.ticket=null;S.sheetOpen=false;render()}});
+document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.jump;
+ if(v==='seats'&&!S.seats.size){S.m=0;S.time=2;S.date=1;['B2','B3','D2'].forEach(s=>{if(!taken().has(s))S.seats.add(s)})}
+ if(v==='checkout'){if(!S.seats.size){S.m=0;S.time=2;S.date=1;['B2','B3','D2'].forEach(s=>{if(!taken().has(s))S.seats.add(s)})}S.snack=S.snack||2}
+ go(v)}));
+document.getElementById('reset').addEventListener('click',()=>location.reload());
+const wrap=document.getElementById('wrap'),dev=document.getElementById('device');
+const fit=()=>{const w=wrap.clientWidth,h=Math.max(560,innerHeight-40);const s=Math.min(1,w/414,h/868);dev.style.transform=`scale(${s})`;wrap.style.height=868*s+'px'};
+const ro=new ResizeObserver(fit);ro.observe(wrap);addEventListener('resize',fit);
+render();
+}
+</script></body></html>
